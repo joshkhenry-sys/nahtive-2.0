@@ -47,7 +47,6 @@ export default function LessonPlayer({lesson,lessons,courseTitle,level}:{lesson:
       </article>;
     })}</div>;
   }
-  const assessmentOffset=sections.filter(s=>s.type==="practice").reduce((n,s)=>n+s.questions.length,0);
   return <main className="lesson-shell">
     <header className="lesson-header"><Link className="brand" href="/dashboard"><span className="brand-symbol">n</span><span>nahtive<span className="brand-dot">.</span></span></Link><div className="lesson-header-center"><span>{level} · {courseTitle}</span><b>{lesson.title}</b></div><Link className="lesson-exit" href="/dashboard">Exit lesson ↗</Link></header>
     <div className="lesson-layout">
