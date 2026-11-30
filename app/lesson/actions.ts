@@ -25,8 +25,8 @@ export async function submitLessonAttempt(formData:FormData) {
  const passed=score>=80;
  const {error:attemptError}=await supabase.from("lesson_attempts").insert({user_id:user.id,lesson_id:lessonId,answers:{...answers,production},score,feedback});
  if(attemptError) throw new Error("We couldn't save your attempt. Please try again.");
- const {data:prior}=await supabase.from("lesson_progress").select("points_earned,attempts,best_score").eq("user_id",user.id).eq("lesson_id",lessonId).maybeSingle();
- const {error:progressError}=await supabase.from("lesson_progress").upsert({user_id:user.id,lesson_id:lessonId,status:passed?"completed":"in_progress",attempts:(prior?.attempts??0)+1,best_score:Math.max(Number(prior?.best_score??0),score),points_earned:prior?.points_earned??0,started_at:new Date().toISOString(),...(passed?{completed_at:new Date().toISOString()}:{completed_at:null}),last_activity_at:new Date().toISOString()},{onConflict:"user_id,lesson_id"});
+ const {data:prior}=await supabase.from("lesson_progress").select("points_earned,attempts,best_score,status,completed_at").eq("user_id",user.id).eq("lesson_id",lessonId).maybeSingle();
+ const {error:progressError}=await supabase.from("lesson_progress").upsert({user_id:user.id,lesson_id:lessonId,status:passed||prior?.status==="completed"?"completed":"in_progress",attempts:(prior?.attempts??0)+1,best_score:Math.max(Number(prior?.best_score??0),score),points_earned:prior?.points_earned??0,started_at:new Date().toISOString(),...(passed?{completed_at:prior?.completed_at??new Date().toISOString()}:prior?.status==="completed"?{completed_at:prior.completed_at}: {}),last_activity_at:new Date().toISOString()},{onConflict:"user_id,lesson_id"});
  if(progressError) throw new Error("Your attempt was saved, but course progress could not be updated.");
  let points=0;
  if(passed&&!prior?.points_earned) {
