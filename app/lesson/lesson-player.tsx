@@ -21,7 +21,6 @@ export default function LessonPlayer({lesson,lessons,courseTitle,level}:{lesson:
   const [busy,setBusy]=useState(false);
   const sections=lesson.content.sections;
   const section=sections[sectionIndex];
-  const questions=useMemo(()=>sections.filter(s=>s.type==="practice"||s.type==="assessment").flatMap(s=>s.questions as Question[]),[sections]);
   const assessmentQuestions=useMemo(()=>sections.filter(s=>s.type==="assessment").flatMap(s=>s.questions as Question[]),[sections]);
   const assessmentOffset=sections.filter(s=>s.type==="practice").reduce((n,s)=>n+s.questions.length,0);
   const assessmentAnswered=assessmentQuestions.every((q,i)=>Boolean(answers[String(assessmentOffset+i)]));
