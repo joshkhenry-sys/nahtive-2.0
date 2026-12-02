@@ -17,9 +17,7 @@ export async function submitLessonAttempt(formData:FormData) {
  const assessmentQuestions:Question[]=sections.filter((s:any)=>s.type==="assessment").flatMap((s:any)=>s.questions??[]);
  if(!assessmentQuestions.length) throw new Error("This lesson has no final assessment yet.");
  const assessmentOffset=practiceQuestions.length;
- const missing=assessmentQuestions.some((q,i)=>!answers[String(assessmentOffset+i)]);
- if(missing) throw new Error("Answer every final assessment question before submitting.");
- const feedback=assessmentQuestions.map((q,i)=>({prompt:q.prompt,selected:answers[String(assessmentOffset+i)],correct:answers[String(assessmentOffset+i)]===q.answer,answer:q.answer,explanation:q.explanation,rule:q.rule,retry:q.retry,retryAnswer:q.retryAnswer}));
+ const feedback=assessmentQuestions.map((q,i)=>({prompt:q.prompt,selected:answers[String(assessmentOffset+i)]??"",correct:answers[String(assessmentOffset+i)]===q.answer,answer:q.answer,explanation:q.explanation,rule:q.rule,retry:q.retry,retryAnswer:q.retryAnswer}));
  const correct=feedback.filter(f=>f.correct).length;
  const score=Math.round(correct/assessmentQuestions.length*100);
  const passed=score>=80;
